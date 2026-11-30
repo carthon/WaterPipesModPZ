@@ -65,29 +65,7 @@ end
 
 -- ===== Power =====
 
-local function squareHasPower(square)
-    if not square then
-        return false
-    end
-
-    -- haveElectricity() only reports a nearby generator.  Indoor fixtures can
-    -- also run from the vanilla electrical grid before the power shutoff.
-    if square.haveElectricity then
-        local ok, powered = pcall(square.haveElectricity, square)
-        if ok and powered then
-            return true
-        end
-    end
-
-    if square.hasGridPower and square.getRoom then
-        local ok, gridPowered = pcall(square.hasGridPower, square)
-        if ok and gridPowered and square:getRoom() ~= nil then
-            return true
-        end
-    end
-
-    return false
-end
+local squareHasPower = WaterPipes.World.squareHasPower
 
 -- A pump runs only with BOTH gates up: mains power on its tile, and the player's switch left on.
 -- Everything downstream (head, intake, the pressure report) asks isPowered and nothing else, so
