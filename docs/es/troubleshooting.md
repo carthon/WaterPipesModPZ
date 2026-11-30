@@ -58,7 +58,7 @@ Esta página sirve para averiguar qué falla en una red que ya está construida.
 ## El purificador no limpia el agua
 
 **Síntoma:** no sale agua limpia.  
-**Causas posibles:** sin corriente (no hay generador a su alcance y, tras el corte de suministros o fuera de un edificio, la luz de la ciudad no cuenta); filtro atascado; el agua que entra ya está limpia o no es agua; el depósito de salida está lleno; el enrutador está al revés.  
+**Causas posibles:** sin corriente (no hay generador a su alcance y, tras el corte de suministros o fuera de un edificio del mapa, la luz de la ciudad no cuenta); filtro atascado; el agua que entra ya está limpia o no es agua; el depósito de salida está lleno; el enrutador está al revés.  
 **Qué revisar:** abre la ventana del purificador y comprueba que la entrada verde da a la red contaminada y la salida roja a la limpia.  
 **Solución:** dale corriente o sitio donde dejar el agua, repara el filtro o corrige la red de entrada.  
 **Más información:** [Purificación](purification.md)

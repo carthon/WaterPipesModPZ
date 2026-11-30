@@ -6,7 +6,7 @@ A **Water Pump** requires Electrical 3, Welding 2, a Pipe Wrench, 2 Welding Torc
 
 A pump needs electrical power and its manual switch must be on. On an existing supply line it acts as a booster; beside a well or open water it also draws water into the network. Put it low: the default suction limit is 7 m (about two floors), while it can add 25 m of output pressure. Powered pumps in series add their pressure.
 
-**Where the power comes from:** a [generator](glossary.md#generator) in range powers a pump anywhere. Until the [utility shutoff](glossary.md#utility-shutoff) the town's electricity powers it too, but only inside a building: a pump outdoors, beside a well or a river, needs a generator.
+**Where the power comes from:** a [generator](glossary.md#generator) in range powers a pump anywhere. Until the [utility shutoff](glossary.md#utility-shutoff) the town's electricity powers it too, but only inside one of the map's buildings (a house you built yourself does not count): a pump outdoors, beside a well or a river, needs a generator.
 
 **Placing it at a source:** the pump draws from a well or open water on its own tile or on one of the four tiles directly north, south, east or west of it. A source on a diagonal tile is not detected. Only the game's own working wells count (the ones you can fill containers from); decorative wells from custom maps or other mods are not water sources. The source must be on the pump's floor or below it, within the suction limit.
 

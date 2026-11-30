@@ -58,7 +58,7 @@ Use this page to diagnose a network that is already built. For general how-to qu
 ## Purifier does not process water
 
 **Symptom:** No clean water reaches the output.  
-**Possible causes:** No power (no generator in range, and after the utility shutoff or outside a building the town's electricity does not count); clogged filter; input is clean or is not water; output tank full; incorrect router orientation.
+**Possible causes:** No power (no generator in range, and after the utility shutoff or outside a map building the town's electricity does not count); clogged filter; input is clean or is not water; output tank full; incorrect router orientation.
 **Checks:** Open the purifier window and verify the green input/red output layout.  
 **Resolution:** Restore power or capacity, repair the filter, or correct the input network.  
 **Related:** [Purification](purification.md)
