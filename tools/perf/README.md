@@ -284,3 +284,9 @@ test behind it. That is the signal the gate exists to produce.
 
 It needs `lua` on PATH and `tools/conservation/`, which this `.gitignore` excludes -- so a
 fresh clone cannot run the gate until that directory is restored.
+
+It ends with the **engine contracts** (`../ai-tools/engine-contracts/check_engine_contracts.py`, next
+to the repo, local as well): facts read in the game's own code that the mod relies on, checked against
+the installed game. The suite runs on a fake world; a game update that changes one of those facts
+leaves every test green and the mod broken. A failed contract fails the gate. `--no-engine` skips the
+step where there is no game or JDK.
