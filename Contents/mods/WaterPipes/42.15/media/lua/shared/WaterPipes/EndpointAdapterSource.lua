@@ -72,6 +72,17 @@ local function getModData(worldObject)
     return ok and modData or nil
 end
 
+local function getObjectName(worldObject)
+    local getNameMethod = safeField(worldObject, "getName")
+        or (isIsoObjectUserdata(worldObject) and worldObject.getName)
+    if not getNameMethod then
+        return nil
+    end
+
+    local ok, name = pcall(getNameMethod, worldObject)
+    return ok and name or nil
+end
+
 local function getSpriteName(worldObject)
     if not isIsoObjectUserdata(worldObject) and type(worldObject) ~= "table" then
         return nil
@@ -134,6 +145,11 @@ function AdapterSource.isAdapterObject(worldObject)
     local modData = getModData(worldObject)
     if modData and modData[Constants.ADAPTER_SOURCE_MODDATA_KEY] == true then
         return true
+    end
+
+    -- A concealed pipe wears the same transparent tile: the sprite alone never makes one an adapter.
+    if (modData and modData[Constants.PIPE_MODDATA_KEY]) or getObjectName(worldObject) == Constants.PIPE_OBJECT_NAME then
+        return false
     end
 
     local spriteName = getSpriteName(worldObject)
