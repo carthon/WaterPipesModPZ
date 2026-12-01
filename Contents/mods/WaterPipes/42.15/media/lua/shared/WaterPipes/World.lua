@@ -81,4 +81,19 @@ function World.above(square)
     return World.squareAt(x, y, z + 1)
 end
 
+-- Tile power as vanilla appliances read it. haveElectricity() is the generator check alone; the town's
+-- grid is a second question, and it only reaches indoor tiles.
+function World.squareHasPower(square)
+    if not square then
+        return false
+    end
+    if square.haveElectricity and square:haveElectricity() then
+        return true
+    end
+    if square.hasGridPower and square.getRoom and square:hasGridPower() and square:getRoom() then
+        return true
+    end
+    return false
+end
+
 return World

@@ -37,6 +37,8 @@ Pipes on the other three tiles do not get in the way.
 
 While powered, it draws tainted water at up to 20 L/min and converts up to 10 L/min (its window shows "u", units; one unit is one litre). Its internal input and output tanks hold 50 L each. It does not process clean water or incompatible non-water liquids. External clean-side storage is optional, but recommended: without it, processing pauses when the 50 L output tank fills.
 
+Its power is a [generator](glossary.md#generator) in range or, until the [utility shutoff](glossary.md#utility-shutoff), the town's electricity when the purifier stands inside one of the map's buildings (not one you built).
+
 The filter starts at 100%. At the default wear rate it cleans about 5,000 L before clogging. Right-click **Repair filter** with 1 Charcoal and 2 Rags; repair returns it to 100%. **Open Purifier** reports power, input, output, rate, and filter condition. Ambient machine sound can be disabled under **Options → Mods → Water Pipes**.
 
 By default the clean side receives 60% of incoming pressure: 25 m becomes 15 m, enough for taps and drip irrigation but below a sprinkler's 20 m requirement. Add a pump after the purifier or change the sandbox transfer percentage when necessary.

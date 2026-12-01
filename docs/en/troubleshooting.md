@@ -34,7 +34,7 @@ Use this page to diagnose a network that is already built. For general how-to qu
 ## Pump is not moving water
 
 **Symptom:** Storage does not fill or pressure is absent.  
-**Possible causes:** Pump off; no electricity; pump on a diagonal tile from the source (it only looks north, south, east and west); a decorative well that is not a working water source; source too far below; destination full; no valid natural source.  
+**Possible causes:** Pump off; no electricity (outdoors only a generator gives it, even before the utility shutoff); pump on a diagonal tile from the source (it only looks north, south, east and west); a decorative well that is not a working water source; source too far below; destination full; no valid natural source.  
 **Checks:** Use **Check pump** for power, source, input pressure, output pressure, and contribution.  
 **Resolution:** Act on the reported condition. A source-less pump can add pressure to stored water but cannot create water.  
 **Related:** [Pumps and pressure](pumps-and-pressure.md)
@@ -58,7 +58,7 @@ Use this page to diagnose a network that is already built. For general how-to qu
 ## Purifier does not process water
 
 **Symptom:** No clean water reaches the output.  
-**Possible causes:** No power; clogged filter; input is clean or is not water; output tank full; incorrect router orientation.
+**Possible causes:** No power (no generator in range, and after the utility shutoff or outside a map building the town's electricity does not count); clogged filter; input is clean or is not water; output tank full; incorrect router orientation.
 **Checks:** Open the purifier window and verify the green input/red output layout.  
 **Resolution:** Restore power or capacity, repair the filter, or correct the input network.  
 **Related:** [Purification](purification.md)

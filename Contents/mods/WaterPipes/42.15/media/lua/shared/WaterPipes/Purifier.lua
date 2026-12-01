@@ -56,13 +56,7 @@ end
 
 -- ===== Working predicate =====
 
-local function squareHasPower(square)
-    if not square or not square.haveElectricity then
-        return false
-    end
-    local ok, powered = pcall(square.haveElectricity, square)
-    return ok and powered or false
-end
+local squareHasPower = World.squareHasPower
 
 -- The purifier works while its tile has power (electric tier only for now). "Working" is about POWER
 -- alone (used for the ambient sound and the grid readout); whether it can actually clean tainted water

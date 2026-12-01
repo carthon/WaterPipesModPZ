@@ -65,13 +65,7 @@ end
 
 -- ===== Power =====
 
-local function squareHasPower(square)
-    if not square or not square.haveElectricity then
-        return false
-    end
-    local ok, powered = pcall(square.haveElectricity, square)
-    return ok and powered or false
-end
+local squareHasPower = WaterPipes.World.squareHasPower
 
 -- A pump runs only with BOTH gates up: mains power on its tile, and the player's switch left on.
 -- Everything downstream (head, intake, the pressure report) asks isPowered and nothing else, so

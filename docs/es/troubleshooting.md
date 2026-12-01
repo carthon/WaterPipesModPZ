@@ -34,7 +34,7 @@ Esta página sirve para averiguar qué falla en una red que ya está construida.
 ## La bomba no mueve agua
 
 **Síntoma:** los depósitos no se llenan o no hay presión.  
-**Causas posibles:** bomba apagada; sin electricidad; la bomba está en diagonal respecto a la fuente (solo mira al norte, sur, este y oeste); el pozo es decorativo y no da agua; la fuente está demasiado abajo; el depósito de destino está lleno; no hay ningún pozo, río ni lago válido cerca.  
+**Causas posibles:** bomba apagada; sin electricidad (al aire libre solo se la da un generador, también antes del corte de suministros); la bomba está en diagonal respecto a la fuente (solo mira al norte, sur, este y oeste); el pozo es decorativo y no da agua; la fuente está demasiado abajo; el depósito de destino está lleno; no hay ningún pozo, río ni lago válido cerca.  
 **Qué revisar:** usa **Ver estado de la bomba**, que muestra la corriente, la fuente, la presión de entrada y de salida y lo que aporta.  
 **Solución:** corrige lo que indique. Sin fuente, una bomba puede dar presión al agua que ya está guardada, pero no puede crear agua.  
 **Más información:** [Bombas y presión](pumps-and-pressure.md)
@@ -58,7 +58,7 @@ Esta página sirve para averiguar qué falla en una red que ya está construida.
 ## El purificador no limpia el agua
 
 **Síntoma:** no sale agua limpia.  
-**Causas posibles:** sin corriente; filtro atascado; el agua que entra ya está limpia o no es agua; el depósito de salida está lleno; el enrutador está al revés.  
+**Causas posibles:** sin corriente (no hay generador a su alcance y, tras el corte de suministros o fuera de un edificio del mapa, la luz de la ciudad no cuenta); filtro atascado; el agua que entra ya está limpia o no es agua; el depósito de salida está lleno; el enrutador está al revés.  
 **Qué revisar:** abre la ventana del purificador y comprueba que la entrada verde da a la red contaminada y la salida roja a la limpia.  
 **Solución:** dale corriente o sitio donde dejar el agua, repara el filtro o corrige la red de entrada.  
 **Más información:** [Purificación](purification.md)
