@@ -14,6 +14,10 @@ coverage -- fine, but it proved nothing this cycle and is reported as such.
     python tools/perf/release_gate.py                # gate the working tree vs the last release
     python tools/perf/release_gate.py --baseline REV # gate against some other point
     python tools/perf/release_gate.py --no-bench     # skip the bridge-call regression check
+    python tools/perf/release_gate.py --no-engine    # skip the engine contracts (no game or JDK here)
+
+It ends with the engine contracts (ai-tools/engine-contracts): the suite runs on a fake world, and the
+contracts are what says that world still tells the installed game's story.
 
 Exit 0 only when the tree is shippable.
 """
@@ -33,6 +37,8 @@ SERVER = "Contents/mods/WaterPipes/42.15/media/lua/server/WaterPipes"
 COMMON = "Contents/mods/WaterPipes/common/media/lua/shared/WaterPipes"
 SCRIPTS = "Contents/mods/WaterPipes/42.15/media/scripts"
 TESTS_DIR = os.path.join(REPO, "tools", "conservation")
+ENGINE_CONTRACTS = os.path.abspath(os.path.join(REPO, os.pardir, "ai-tools", "engine-contracts",
+                                                "check_engine_contracts.py"))
 
 # The commit that shipped the last version. There are no tags on this repo; a release is a
 # `chore: bump modversion` on main, which is what the release skill produces.
@@ -159,6 +165,7 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--baseline", help="revision to compare against (default: last release)")
     parser.add_argument("--no-bench", action="store_true", help="skip wp_bench --check")
+    parser.add_argument("--no-engine", action="store_true", help="skip the engine contracts")
     args = parser.parse_args()
 
     if not os.path.isdir(TESTS_DIR):
@@ -282,6 +289,22 @@ def main():
         if bench.returncode != 0:
             die("wp_bench reports a regression",
                 "Intentional? Re-record with: python tools/perf/wp_bench.py --save-baseline")
+
+    # ---- 4. and the game must still be the one the fake world imitates --------------------
+    if not args.no_engine:
+        print("")
+        print("-- engine contracts --")
+        if not os.path.isfile(ENGINE_CONTRACTS):
+            die("no engine contracts at " + ENGINE_CONTRACTS, "Skip on purpose with --no-engine.")
+        engine = subprocess.run([sys.executable, ENGINE_CONTRACTS], capture_output=True, text=True,
+                                encoding="utf-8", errors="replace")
+        shown = [line for line in engine.stdout.splitlines() if line.strip() and not line.startswith("  PASS")]
+        print("  " + ("\n  ".join(shown) or "(no output)"))
+        if engine.returncode == 2:
+            die("the engine contracts could not run", "They need the game and a JDK. Skip on purpose with --no-engine.")
+        if engine.returncode != 0:
+            die("the game no longer does what the mod assumes",
+                "Read the failed mechanic again (ai-tools/knowledge/engine/GLOSSARY.md) before trusting the suite.")
 
     print("")
     print("GATE PASSED -- the tree is shippable.")
