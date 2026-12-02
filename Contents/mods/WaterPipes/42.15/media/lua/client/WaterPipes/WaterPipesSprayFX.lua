@@ -91,6 +91,27 @@ local function phaseFor(x, y)
     return (x * 7 + y * 13) % FRAMES
 end
 
+-- The draw handler is on OnPreUIDraw only while there is a spray to draw on the iso screen: the event
+-- fires every UI frame, and most of the time no emitter is running near the player.
+local drawing = false
+local function drawSprays()
+    pcall(FX.render)
+end
+
+local function setActive(list)
+    FX.active = list
+    local wanted = #list > 0 and not FX.in3D
+    if wanted == drawing or not (Events and Events.OnPreUIDraw) then
+        return
+    end
+    drawing = wanted
+    if wanted then
+        Events.OnPreUIDraw.Add(drawSprays)
+    else
+        Events.OnPreUIDraw.Remove(drawSprays)
+    end
+end
+
 -- Rebuild the list of tiles currently worth drawing a spray over.
 -- This used to sweep the whole (2*DRAW_RADIUS+1)^2 block around the player and scan every tile's object
 -- list -- ~1400 tiles, three object scans each, whether or not the save held a single emitter. It asks
@@ -98,7 +119,7 @@ end
 local function rescanInner()
     local player = getPlayer and getPlayer() or nil
     if not player then
-        FX.active = {}
+        setActive({})
         return
     end
     -- Viewpoint's 3D view has no iso screen to draw on: there the model pack draws the sprinkler spray
@@ -164,7 +185,7 @@ local function rescanInner()
     if animated or Viewpoint3D.animatedSpray() then
         Viewpoint3D.syncSprays(watering)
     end
-    FX.active = list
+    setActive(list)
     -- Per-rebuild totals are meaningless across sessions without these: a farm with forty emitters in range
     -- and one with eight cost different amounts for the same code. Cost per emitter is what compares.
     WaterPipes.Profiler.count("sprayfx: emitters in range", considered)
@@ -285,11 +306,8 @@ local function onTick()
 end
 
 WaterPipes.Tick.each("spray rescan", onTick)
-if Events and Events.OnPreUIDraw then
-    Events.OnPreUIDraw.Add(function() pcall(FX.render) end)
-end
 if Events and Events.OnGameStop then
-    Events.OnGameStop.Add(function() FX.active = {} end)
+    Events.OnGameStop.Add(function() setActive({}) end)
 end
 
 return FX
