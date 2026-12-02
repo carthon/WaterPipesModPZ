@@ -280,6 +280,15 @@ function PipeObjectUtils.getPipeObjectsOnSquare(square, excludeObject)
     return results
 end
 
+-- Same shared, read-only table, for a caller that already holds the tile's "x:y:z": building the key
+-- reads the square's coordinates, three engine calls a tile.
+function PipeObjectUtils.getPipeObjectsAtKey(square, key)
+    if not square or not square.getObjects then
+        return {}
+    end
+    return scanTile(square, key)
+end
+
 function PipeObjectUtils.findPipeOnSquare(square, surface, axis, excludeObject)
     for _, worldObject in ipairs(PipeObjectUtils.getPipeObjectsOnSquare(square, excludeObject)) do
         local placement = PipeObjectUtils.getPipePlacement(worldObject)

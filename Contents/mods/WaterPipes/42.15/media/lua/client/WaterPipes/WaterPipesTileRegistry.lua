@@ -83,20 +83,29 @@ local getCellSquare = WaterPipes.World.squareAt
 -- ===== Population =====
 
 -- What, if anything, on this square is worth remembering. The emitter check and the valve pass read
--- the memoised pipe scan; the hydrant and purifier lookups each scan the tile themselves.
+-- the memoised pipe scan; the hydrant and the purifier come from one walk of the tile's objects.
+-- `key` is the tile's "x:y:z" when the caller already has it: building it costs three engine calls.
 -- The fourth value: whether the tile holds anything of the mod's at all, a bare pipe included.
-local function classify(square)
+local function classify(square, key)
     local emitter, hydrant, purifier = nil, nil, nil
 
-    local pipes = PipeObjectUtils.getPipeObjectsOnSquare(square)
+    local pipes = PipeObjectUtils.getPipeObjectsAtKey(square, key or keyOf(square:getX(), square:getY(), square:getZ()))
     for _, worldObject in ipairs(pipes) do
         if not emitter and (Irrigation.isSprinkler(worldObject) or Irrigation.isDrip(worldObject)) then
             emitter = worldObject
         end
     end
 
-    hydrant = Hydrant.findOnSquare(square)
-    purifier = Purifier.findOnSquare(square)
+    -- The first of each, as Hydrant.findOnSquare and Purifier.findOnSquare answer.
+    local objects = square:getObjects()
+    for index = 0, objects:size() - 1 do
+        local worldObject = objects:get(index)
+        if not hydrant and Hydrant.isHydrant(worldObject) then
+            hydrant = worldObject
+        elseif not purifier and Purifier.isPurifier(worldObject) then
+            purifier = worldObject
+        end
+    end
 
     -- A valve flipped by someone else replicates its STATE and not its sprite, so the handle is drawn
     -- from that state here, where the tile is already in hand. Only tiles near the player are swept,
@@ -163,7 +172,7 @@ function Registry.noteSquare(square)
 
     local x, y, z = square:getX(), square:getY(), square:getZ()
     local key = keyOf(x, y, z)
-    local emitter, hydrant, purifier, occupied = classify(square)
+    local emitter, hydrant, purifier, occupied = classify(square, key)
     if occupied then
         -- Something was just built here: back to the plain interval.
         idleSweep = nil
@@ -241,15 +250,15 @@ local function stepSweep()
     local rows = 0
     while sweep.row <= SWEEP_RADIUS and rows < SWEEP_ROWS_PER_TICK do
         for dx = -SWEEP_RADIUS, SWEEP_RADIUS do
-            local square = getCellSquare(sweep.px + dx, sweep.py + sweep.row, sweep.pz)
+            local x, y, z = sweep.px + dx, sweep.py + sweep.row, sweep.pz
+            local square = getCellSquare(x, y, z)
             if square then
-                local emitter, hydrant, purifier, occupied = classify(square)
+                local key = keyOf(x, y, z)
+                local emitter, hydrant, purifier, occupied = classify(square, key)
                 if occupied then
                     sweep.occupied = true
                 end
                 if emitter or hydrant or purifier then
-                    local x, y, z = square:getX(), square:getY(), square:getZ()
-                    local key = keyOf(x, y, z)
                     if emitter then sweep.emitters[key] = entryFor(square, x, y, z, emitter) end
                     if hydrant then sweep.hydrants[key] = entryFor(square, x, y, z, hydrant) end
                     if purifier then sweep.purifiers[key] = entryFor(square, x, y, z, purifier) end
