@@ -23,6 +23,7 @@ require "WaterPipes/Irrigation"
 require "WaterPipes/PipeObjectUtils"
 require "WaterPipes/Profiler"
 require "WaterPipes/Purifier"
+require "WaterPipes/Tick"
 require "WaterPipes/Valve"
 require "WaterPipes/World"
 
@@ -53,6 +54,11 @@ local SWEEP_RADIUS = 20
 -- rows puts ~13 100 in one frame where 2 puts ~3 300 over 21 frames. The sweep then takes ~0.35 s
 -- instead of ~0.10 s, which is invisible on a five-second cadence; only the worst frame moves.
 local SWEEP_ROWS_PER_TICK = 2
+-- A sweep that met nothing of the mod's is not repeated every interval: only after this long, or once
+-- the player is this many tiles from where it was made, or on another floor. With no pipe near the
+-- player the sweep is the mod's whole idle cost.
+local IDLE_SWEEP_INTERVAL_MS = 30000
+local IDLE_SWEEP_MOVE_TILES = 8
 
 Registry.emitters = Registry.emitters or {}     -- ["x:y:z"] = { x, y, z }
 Registry.hydrants = Registry.hydrants or {}
@@ -77,19 +83,29 @@ local getCellSquare = WaterPipes.World.squareAt
 -- ===== Population =====
 
 -- What, if anything, on this square is worth remembering. The emitter check and the valve pass read
--- the memoised pipe scan; the hydrant and purifier lookups each scan the tile themselves.
-local function classify(square)
+-- the memoised pipe scan; the hydrant and the purifier come from one walk of the tile's objects.
+-- `key` is the tile's "x:y:z" when the caller already has it: building it costs three engine calls.
+-- The fourth value: whether the tile holds anything of the mod's at all, a bare pipe included.
+local function classify(square, key)
     local emitter, hydrant, purifier = nil, nil, nil
 
-    local pipes = PipeObjectUtils.getPipeObjectsOnSquare(square)
+    local pipes = PipeObjectUtils.getPipeObjectsAtKey(square, key or keyOf(square:getX(), square:getY(), square:getZ()))
     for _, worldObject in ipairs(pipes) do
         if not emitter and (Irrigation.isSprinkler(worldObject) or Irrigation.isDrip(worldObject)) then
             emitter = worldObject
         end
     end
 
-    hydrant = Hydrant.findOnSquare(square)
-    purifier = Purifier.findOnSquare(square)
+    -- The first of each, as Hydrant.findOnSquare and Purifier.findOnSquare answer.
+    local objects = square:getObjects()
+    for index = 0, objects:size() - 1 do
+        local worldObject = objects:get(index)
+        if not hydrant and Hydrant.isHydrant(worldObject) then
+            hydrant = worldObject
+        elseif not purifier and Purifier.isPurifier(worldObject) then
+            purifier = worldObject
+        end
+    end
 
     -- A valve flipped by someone else replicates its STATE and not its sprite, so the handle is drawn
     -- from that state here, where the tile is already in hand. Only tiles near the player are swept,
@@ -98,12 +114,15 @@ local function classify(square)
         pcall(WaterPipes.Valve.reconcileOnSquare, square)
     end
 
-    return emitter, hydrant, purifier
+    return emitter, hydrant, purifier, (#pipes > 0 or hydrant ~= nil or purifier ~= nil)
 end
 
 -- Declared up here because entryFor's callers and forgetResolved both close over it: a local declared
 -- after them would leave those closures bound to a nil global instead, silently.
 local pendingSweep = nil
+-- Where and until when the last finished sweep stands, when it met nothing: { px, py, pz, untilMs }.
+-- nil while something of the mod's is around. Up here for the same reason as pendingSweep.
+local idleSweep = nil
 
 -- A remembered tile, with the square and object already resolved. Registry.near used to re-resolve BOTH
 -- on every read -- a getGridSquare and a full object scan, per remembered tile, per caller, with five
@@ -153,7 +172,14 @@ function Registry.noteSquare(square)
 
     local x, y, z = square:getX(), square:getY(), square:getZ()
     local key = keyOf(x, y, z)
-    local emitter, hydrant, purifier = classify(square)
+    local emitter, hydrant, purifier, occupied = classify(square, key)
+    if occupied then
+        -- Something was just built here: back to the plain interval.
+        idleSweep = nil
+        if pendingSweep then
+            pendingSweep.occupied = true
+        end
+    end
 
     local targets = { Registry }
     if pendingSweep then
@@ -184,6 +210,7 @@ function Registry.clear()
     Registry.hydrants = {}
     Registry.purifiers = {}
     statusCache = {}
+    idleSweep = nil
 end
 
 -- ===== The sweep =====
@@ -207,6 +234,7 @@ local function beginSweep()
         py = math.floor(player:getY()),
         pz = math.floor(player:getZ()),
         row = -SWEEP_RADIUS,
+        occupied = false,
         emitters = {},
         hydrants = {},
         purifiers = {},
@@ -222,12 +250,15 @@ local function stepSweep()
     local rows = 0
     while sweep.row <= SWEEP_RADIUS and rows < SWEEP_ROWS_PER_TICK do
         for dx = -SWEEP_RADIUS, SWEEP_RADIUS do
-            local square = getCellSquare(sweep.px + dx, sweep.py + sweep.row, sweep.pz)
+            local x, y, z = sweep.px + dx, sweep.py + sweep.row, sweep.pz
+            local square = getCellSquare(x, y, z)
             if square then
-                local emitter, hydrant, purifier = classify(square)
+                local key = keyOf(x, y, z)
+                local emitter, hydrant, purifier, occupied = classify(square, key)
+                if occupied then
+                    sweep.occupied = true
+                end
                 if emitter or hydrant or purifier then
-                    local x, y, z = square:getX(), square:getY(), square:getZ()
-                    local key = keyOf(x, y, z)
                     if emitter then sweep.emitters[key] = entryFor(square, x, y, z, emitter) end
                     if hydrant then sweep.hydrants[key] = entryFor(square, x, y, z, hydrant) end
                     if purifier then sweep.purifiers[key] = entryFor(square, x, y, z, purifier) end
@@ -242,9 +273,33 @@ local function stepSweep()
         Registry.emitters = sweep.emitters
         Registry.hydrants = sweep.hydrants
         Registry.purifiers = sweep.purifiers
+        if sweep.occupied then
+            idleSweep = nil
+        else
+            local stamp = nowMs()
+            idleSweep = stamp and {
+                px = sweep.px, py = sweep.py, pz = sweep.pz,
+                untilMs = stamp + IDLE_SWEEP_INTERVAL_MS,
+            } or nil
+        end
         sweep = nil
         pendingSweep = nil
     end
+end
+
+-- True while the last sweep met nothing and still covers the player: not yet expired, and the player
+-- has not walked off it. Asked once per interval, never per tick.
+local function idleSweepStands(stamp)
+    if not idleSweep or stamp >= idleSweep.untilMs then
+        return false
+    end
+    local player = getPlayer and getPlayer() or nil
+    if not player then
+        return false
+    end
+    return math.floor(player:getZ()) == idleSweep.pz
+        and math.abs(math.floor(player:getX()) - idleSweep.px) < IDLE_SWEEP_MOVE_TILES
+        and math.abs(math.floor(player:getY()) - idleSweep.py) < IDLE_SWEEP_MOVE_TILES
 end
 
 -- Force a full rebuild on the next tick. For the cases where waiting out the timer would read as a
@@ -252,6 +307,7 @@ end
 function Registry.requestSweep()
     sweepCountdown = 0
     nextSweepAtMs = nil
+    idleSweep = nil
 end
 
 -- ===== Reads =====
@@ -473,7 +529,9 @@ local function onTick()
             return
         end
         nextSweepAtMs = stamp + SWEEP_INTERVAL_MS
-        beginSweep()
+        if not idleSweepStands(stamp) then
+            beginSweep()
+        end
         return
     end
 
@@ -486,9 +544,7 @@ local function onTick()
 end
 
 if Events then
-    if Events.OnTick then
-        Events.OnTick.Add(function() pcall(onTick) end)
-    end
+    WaterPipes.Tick.each("tile registry", onTick)
     if Events.OnObjectAdded then
         -- Immediate, so a freshly built emitter does not wait out the sweep timer. modData IS
         -- attached by the time this fires for a player-built object.
@@ -514,6 +570,7 @@ if Events then
             Registry.clear()
             sweep = nil
             pendingSweep = nil
+            idleSweep = nil
             sweepCountdown = 0
         end)
     end

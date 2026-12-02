@@ -30,6 +30,11 @@ end
 
 -- The tier string ("filter"/"fire"/"electric") baked into a purifier, or nil if not a purifier.
 function Purifier.getTier(worldObject)
+    -- Asking an object for its modData gives it an empty table when it had none, and this is asked of
+    -- every object of every tile the registry sweeps.
+    if worldObject and worldObject.hasModData and not worldObject:hasModData() then
+        return nil
+    end
     local modData = getModData(worldObject)
     local tier = modData and modData[Constants.PURIFIER_MODDATA_KEY]
     if tier == Constants.PURIFIER_TIER_FILTER

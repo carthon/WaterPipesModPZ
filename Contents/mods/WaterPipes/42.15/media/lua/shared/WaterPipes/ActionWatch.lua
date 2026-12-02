@@ -4,6 +4,7 @@ WaterPipes.ActionWatch = WaterPipes.ActionWatch or {}
 require "WaterPipes/World"
 require "WaterPipes/PipeObjectUtils"
 require "WaterPipes/Logger"
+require "WaterPipes/Tick"
 
 local World = WaterPipes.World
 local PipeObjectUtils = WaterPipes.PipeObjectUtils
@@ -199,9 +200,7 @@ end
 ActionWatch.install()
 
 if Events then
-    if Events.OnTick then
-        Events.OnTick.Add(onTick)
-    end
+    WaterPipes.Tick.each("action watch", onTick)
     -- Again once every mod has loaded, on whichever side this is: their classes exist by then.
     if Events.OnGameBoot then
         Events.OnGameBoot.Add(ActionWatch.install)
