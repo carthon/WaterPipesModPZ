@@ -7,6 +7,7 @@ require "WaterPipes/World"
 require "WaterPipes/WaterPipesSensorWindow"
 require "WaterPipes/WaterPipesSignalLinkCursor"
 require "WaterPipes/ISOpenHumiditySensor"
+require "WaterPipes/Tick"
 
 WaterPipes = WaterPipes or {}
 
@@ -143,6 +144,6 @@ if Events then
     Events.OnServerCommand.Add(onServerCommand)
     Events.LoadGridsquare.Add(onLoadGridsquare)
     Events.OnObjectAdded.Add(onObjectAdded)
-    Events.OnTick.Add(onTick)
+    WaterPipes.Tick.each("sensor sprites", onTick)
     Events.OnFillWorldObjectContextMenu.Add(onFillWorldObjectContextMenu)
 end

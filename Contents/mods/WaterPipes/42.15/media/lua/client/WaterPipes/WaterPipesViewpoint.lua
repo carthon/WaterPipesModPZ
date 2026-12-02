@@ -8,6 +8,7 @@
 -- its model in iso.
 
 require "WaterPipes/PipeObjectUtils"
+require "WaterPipes/Tick"
 
 WaterPipes = WaterPipes or {}
 WaterPipes.Viewpoint = WaterPipes.Viewpoint or {}
@@ -93,5 +94,5 @@ local function stripStrays()
     end
 end
 
-Events.OnTick.Add(stripStrays)
+WaterPipes.Tick.each("stray sprays", stripStrays)
 Events.LoadGridsquare.Add(onLoadGridsquare)

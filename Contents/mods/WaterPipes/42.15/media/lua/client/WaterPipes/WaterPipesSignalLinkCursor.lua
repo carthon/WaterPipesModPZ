@@ -5,6 +5,7 @@
 
 require "ISUI/ISTextBox"
 require "WaterPipes/Signals"
+require "WaterPipes/Tick"
 require "WaterPipes/World"
 
 WaterPipes = WaterPipes or {}
@@ -283,8 +284,6 @@ function Cursor.refresh()
     end
 end
 
-if Events and Events.OnTick then
-    Events.OnTick.Add(onTick)
-end
+WaterPipes.Tick.each("signal link cursor", onTick)
 
 return Cursor

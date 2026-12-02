@@ -10,6 +10,7 @@
 require "WaterPipes/Constants"
 require "WaterPipes/Hydrant"
 require "WaterPipes/Irrigation"
+require "WaterPipes/Tick"
 require "WaterPipes/WaterPipesTileRegistry"
 
 WaterPipes = WaterPipes or {}
@@ -27,7 +28,6 @@ local CHECK_TICKS = 15       -- ~4 checks a second: responsive enough, costs not
 local CLOTHING_MAX = 100     -- InventoryItem wetness runs 0..100
 
 local lastMs = nil
-local tickCounter = 0
 
 local function maxWetness()
     if CharacterStat and CharacterStat.WETNESS and CharacterStat.WETNESS.getMaximumValue then
@@ -150,18 +150,7 @@ function Wetness.update()
     wetClothing(player, CLOTHING_MAX * elapsed / SOAK_MS)
 end
 
-local function onTick()
-    tickCounter = tickCounter + 1
-    if tickCounter < CHECK_TICKS then
-        return
-    end
-    tickCounter = 0
-    pcall(Wetness.update)
-end
-
-if Events and Events.OnTick then
-    Events.OnTick.Add(onTick)
-end
+WaterPipes.Tick.every(CHECK_TICKS, "wetness", function() Wetness.update() end)
 if Events and Events.OnGameStop then
     Events.OnGameStop.Add(function() lastMs = nil end)
 end

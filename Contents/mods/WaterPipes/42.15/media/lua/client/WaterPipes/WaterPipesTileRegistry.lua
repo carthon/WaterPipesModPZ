@@ -23,6 +23,7 @@ require "WaterPipes/Irrigation"
 require "WaterPipes/PipeObjectUtils"
 require "WaterPipes/Profiler"
 require "WaterPipes/Purifier"
+require "WaterPipes/Tick"
 require "WaterPipes/Valve"
 require "WaterPipes/World"
 
@@ -534,9 +535,7 @@ local function onTick()
 end
 
 if Events then
-    if Events.OnTick then
-        Events.OnTick.Add(function() pcall(onTick) end)
-    end
+    WaterPipes.Tick.each("tile registry", onTick)
     if Events.OnObjectAdded then
         -- Immediate, so a freshly built emitter does not wait out the sweep timer. modData IS
         -- attached by the time this fires for a player-built object.

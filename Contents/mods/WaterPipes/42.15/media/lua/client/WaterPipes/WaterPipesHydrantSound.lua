@@ -6,6 +6,7 @@
 require "WaterPipes/Hydrant"
 require "WaterPipes/WaterPipesTileRegistry"
 require "WaterPipes/SoundOptions"
+require "WaterPipes/Tick"
 
 WaterPipes = WaterPipes or {}
 WaterPipes.HydrantSound = WaterPipes.HydrantSound or {}
@@ -126,19 +127,7 @@ function Sound.update()
     end
 end
 
-local tickCounter = 0
-local function onTick()
-    tickCounter = tickCounter + 1
-    if tickCounter < INTERVAL_TICKS then
-        return
-    end
-    tickCounter = 0
-    pcall(Sound.update)
-end
-
-if Events and Events.OnTick then
-    Events.OnTick.Add(onTick)
-end
+WaterPipes.Tick.every(INTERVAL_TICKS, "hydrant sound", function() Sound.update() end)
 
 if Events and Events.OnPlayerDeath then
     Events.OnPlayerDeath.Add(function() Sound.stopAll() end)

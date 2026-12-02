@@ -13,6 +13,7 @@ require "WaterPipes/Constants"
 require "WaterPipes/Profiler"
 require "WaterPipes/Hydrant"
 require "WaterPipes/Irrigation"
+require "WaterPipes/Tick"
 require "WaterPipes/WaterPipesTileRegistry"
 require "WaterPipes/WaterPipesViewpoint"
 
@@ -283,9 +284,7 @@ local function onTick()
     pcall(WaterPipes.Profiler.time, "sprayfx/rescan", rescanInner)
 end
 
-if Events and Events.OnTick then
-    Events.OnTick.Add(onTick)
-end
+WaterPipes.Tick.each("spray rescan", onTick)
 if Events and Events.OnPreUIDraw then
     Events.OnPreUIDraw.Add(function() pcall(FX.render) end)
 end
