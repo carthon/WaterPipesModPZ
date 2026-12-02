@@ -14,10 +14,15 @@ WaterPipes.Tick = WaterPipes.Tick or {}
 local Tick = WaterPipes.Tick
 
 -- Kept on the module so a reloaded file finds the tasks already registered.
-Tick.tasks = Tick.tasks or {}       -- in registration order: { name, fn, every, count }
+Tick.tasks = Tick.tasks or {}       -- in registration order: { name, every, count }
 Tick.byName = Tick.byName or {}
 
-local tasks, byName = Tick.tasks, Tick.byName
+-- The task functions, by name, and called through this table every time. It sits two levels under
+-- the global on purpose: that is where a profiler that wraps the functions of global tables finds
+-- them, so each task can be timed apart although the event sees one handler.
+WaterPipes.TickTask = WaterPipes.TickTask or {}
+
+local tasks, byName, fns = Tick.tasks, Tick.byName, WaterPipes.TickTask
 
 -- The name is the task's identity: registering it again replaces the function and keeps its place.
 local function register(name, fn, every)
@@ -27,7 +32,7 @@ local function register(name, fn, every)
         byName[name] = task
         tasks[#tasks + 1] = task
     end
-    task.fn = fn
+    fns[name] = fn
     task.every = every
     task.count = 0
     task.failed = false
@@ -63,7 +68,7 @@ function Tick.run()
             end
         end
         if due then
-            local ok, err = pcall(task.fn)
+            local ok, err = pcall(fns[task.name])
             if not ok and not task.failed then
                 task.failed = true
                 Tick.report(task.name, err)
@@ -72,10 +77,32 @@ function Tick.run()
     end
 end
 
+-- Through the table, so a reloaded file's run is the one called.
+Tick.handler = Tick.handler or function() Tick.run() end
+
 if Events and Events.OnTick and not Tick.installed then
     Tick.installed = true
-    -- Through the table, so a reloaded file's run is the one called.
-    Events.OnTick.Add(function() Tick.run() end)
+    Events.OnTick.Add(Tick.handler)
+end
+
+-- Added again once every mod has loaded. A profiler that wraps Events.OnTick.Add after this file ran
+-- never saw the handler, and the mod's whole tick time was missing from its report.
+local function addAgain()
+    if Tick.addedAgain or not (Events and Events.OnTick) then
+        return
+    end
+    Tick.addedAgain = true
+    Events.OnTick.Remove(Tick.handler)
+    Events.OnTick.Add(Tick.handler)
+end
+
+if Events then
+    if Events.OnGameBoot then
+        Events.OnGameBoot.Add(addAgain)
+    end
+    if Events.OnServerStarted then
+        Events.OnServerStarted.Add(addAgain)
+    end
 end
 
 return Tick
