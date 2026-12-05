@@ -35,7 +35,7 @@ Las tuberías en las otras tres casillas no estorban.
 
 ## Funcionamiento y filtro
 
-Con corriente, toma hasta 20 L/min de agua contaminada y limpia hasta 10 L/min (en su ventana, la cantidad aparece en «u», unidades; una unidad es un litro). Tiene dos depósitos internos de 50 L: uno para el agua que entra y otro para la que sale limpia. No hace nada con el agua que ya está limpia ni con líquidos que no sean agua. Un depósito externo en el lado limpio es opcional, pero recomendable: sin él, el purificador se para en cuanto se llenan sus 50 L de salida.
+Con corriente (la electricidad de su casilla o el cable de [Electric Overhaul](compatibility.md#electric-overhaul)), toma hasta 20 L/min de agua contaminada y limpia hasta 10 L/min (en su ventana, la cantidad aparece en «u», unidades; una unidad es un litro). Tiene dos depósitos internos de 50 L: uno para el agua que entra y otro para la que sale limpia. No hace nada con el agua que ya está limpia ni con líquidos que no sean agua. Un depósito externo en el lado limpio es opcional, pero recomendable: sin él, el purificador se para en cuanto se llenan sus 50 L de salida.
 
 La corriente se la da un [generador](glossary.md#generador) que lo tenga a su alcance o, hasta el [corte de suministros](glossary.md#corte-de-suministros), la luz de la ciudad si el purificador está dentro de un edificio del mapa (no de uno construido por ti).
 

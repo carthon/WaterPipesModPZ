@@ -4,7 +4,7 @@
 
 A **Water Pump** requires Electrical 3, Welding 2, a Pipe Wrench, 2 Welding Torch uses, 1 Welding Rods use, 2 Iron Pipes, 4 Steel Sheets, 2 Scrap Electronics, and 1 Wire. Construction awards 30 Electrical XP and 20 Welding XP. Rotate before placement to choose its north–south or east–west axis.
 
-A pump needs electrical power and its manual switch must be on. On an existing supply line it acts as a booster; beside a well or open water it also draws water into the network. Put it low: the default suction limit is 7 m (about two floors), while it can add 25 m of output pressure. Powered pumps in series add their pressure.
+A pump needs electrical power (the tile's, or [Electric Overhaul](compatibility.md#electric-overhaul)'s cable) and its manual switch must be on. On an existing supply line it acts as a booster; beside a well or open water it also draws water into the network. Put it low: the default suction limit is 7 m (about two floors), while it can add 25 m of output pressure. Powered pumps in series add their pressure.
 
 **Where the power comes from:** a [generator](glossary.md#generator) in range powers a pump anywhere. Until the [utility shutoff](glossary.md#utility-shutoff) the town's electricity powers it too, but only inside one of the map's buildings (a house you built yourself does not count): a pump outdoors, beside a well or a river, needs a generator.
 

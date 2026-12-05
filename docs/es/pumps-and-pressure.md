@@ -4,7 +4,7 @@
 
 La **Bomba de agua** necesita Electrónica 3, Metalistería 2, una Llave para tubos, 2 usos de Soplete, 1 uso de Varillas para soldar, 2 Tubos metálicos, 4 Chapas metálicas, 2 Chatarras electrónicas y 1 Alambre. Construirla da 30 XP de Electrónica y 20 XP de Metalistería. Antes de colocarla, gírala para elegir si conecta en dirección norte–sur o este–oeste.
 
-Para funcionar necesita electricidad y tener su interruptor encendido. En una línea que ya tiene agua, solo aumenta la presión. Junto a un pozo, un río o un lago, además saca agua de ellos y la mete en la red. Colócala abajo: puede [aspirar](glossary.md#aspiracion) agua como mucho 7 m por debajo de ella (unas dos plantas), mientras que empujando hacia arriba suma 25 m. Si pones varias bombas encendidas en la misma línea, sus presiones se suman.
+Para funcionar necesita electricidad (la de la casilla o el cable de [Electric Overhaul](compatibility.md#electric-overhaul)) y tener su interruptor encendido. En una línea que ya tiene agua, solo aumenta la presión. Junto a un pozo, un río o un lago, además saca agua de ellos y la mete en la red. Colócala abajo: puede [aspirar](glossary.md#aspiracion) agua como mucho 7 m por debajo de ella (unas dos plantas), mientras que empujando hacia arriba suma 25 m. Si pones varias bombas encendidas en la misma línea, sus presiones se suman.
 
 **De dónde sale la electricidad:** un [generador](glossary.md#generador) que la tenga a su alcance le da corriente en cualquier sitio. Hasta el [corte de suministros](glossary.md#corte-de-suministros) también le sirve la luz de la ciudad, pero solo dentro de un edificio del mapa (una casa construida por ti no cuenta): una bomba al aire libre, junto a un pozo o un río, necesita un generador.
 
