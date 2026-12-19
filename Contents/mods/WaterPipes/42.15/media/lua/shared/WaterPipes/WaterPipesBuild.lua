@@ -269,6 +269,14 @@ end
 
 -- ===== OnCreate (server / single-player) =====
 
+-- No OnObjectAdded follows a build outside a multiplayer client, so the build says so itself.
+local function announceBuilt(square)
+    local Invalidate = WaterPipes.Invalidate
+    if square and Invalidate and Invalidate.objectBuilt then
+        Invalidate.objectBuilt(square)
+    end
+end
+
 -- What a pipe's modData IS.
 -- opts: surface, riser, edge, hidden, router, routerDirection, pump, drip, sprinkler, axis, clay, generated,
 -- transmit (false for an object not on a tile yet: its modData goes with the whole object instead).
@@ -342,6 +350,7 @@ local function markAndRegister(thumpable, opts)
             riser = opts.riser and true or nil,
         })
     end
+    announceBuilt(square)
 end
 
 function Build.floorOnCreate(params)
@@ -415,6 +424,7 @@ local function markPurifierContainer(thumpable, tier)
     if square and State and State.registerPurifier then
         pcall(State.registerPurifier, square:getX(), square:getY(), square:getZ())
     end
+    announceBuilt(square)
 end
 
 function Build.electricContainerOnCreate(params)
