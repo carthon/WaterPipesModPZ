@@ -6,7 +6,9 @@
 -- several times a second, whether or not one of those objects existed anywhere in the save.
 --
 -- Filled two ways, and the split is the whole design:
---   * OnObjectAdded, immediately -- so an emitter the player just built sprays at once.
+--   * at once, when a piece is built -- so an emitter the player just built sprays at once. OnObjectAdded
+--     on a multiplayer client, the build's own Invalidate.objectBuilt elsewhere: the engine raises that
+--     event for a built entity on a client only.
 --   * a full sweep on a SLOW timer -- which is what actually finds everything else.
 --
 -- The slow sweep is load-bearing, not belt-and-braces. Populating from LoadGridsquare looks right and
