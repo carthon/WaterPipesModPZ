@@ -44,6 +44,7 @@ Workflow for an optimisation: `--check` before, make the change in Lua, mirror i
 | `lint_json.py` | reads every shipped JSON the way the GAME does -- see below |
 | `lint_calls.py` | finds calls to a module member that is never defined -- see below |
 | `lint_translations.py` | key parity, placeholder drift, and keys the code asks for -- see below |
+| `lint_engine_tags.py` | every engine behaviour the fake world fakes names its engine contract -- see below |
 | `add_emitter_strings.py` | writes the emitter-diagnosis strings, byte-safely |
 
 ## Keeping it honest
@@ -290,3 +291,9 @@ to the repo, local as well): facts read in the game's own code that the mod reli
 the installed game. The suite runs on a fake world; a game update that changes one of those facts
 leaves every test green and the mod broken. A failed contract fails the gate. `--no-engine` skips the
 step where there is no game or JDK.
+
+Then the **fake world's engine tags** (`lint_engine_tags.py`, runs under `--no-engine` too): every
+engine event `tools/conservation/game_world.lua` raises sits under an `-- engine:` tag that names the
+contract it follows, says `differs (<id>)` where the fake is known not to be the game, or `unchecked`
+where no contract reads it yet. An untagged raise or an id that is not a contract fails the gate; the
+`differs` and `unchecked` lines are printed as the fake world's known gaps.
