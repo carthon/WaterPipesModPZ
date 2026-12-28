@@ -77,12 +77,13 @@ function Tick.run()
     end
 end
 
--- Through the table, so a reloaded file's run is the one called.
-Tick.handler = Tick.handler or function() Tick.run() end
+-- Through the table, so a reloaded file's run is the one called. A local, not a field: a profiler may
+-- replace a field with its own wrapper, and the event only removes the very function it was given.
+local function handler() Tick.run() end
 
 if Events and Events.OnTick and not Tick.installed then
     Tick.installed = true
-    Events.OnTick.Add(Tick.handler)
+    Events.OnTick.Add(handler)
 end
 
 -- Added again once every mod has loaded. A profiler that wraps Events.OnTick.Add after this file ran
@@ -92,8 +93,8 @@ local function addAgain()
         return
     end
     Tick.addedAgain = true
-    Events.OnTick.Remove(Tick.handler)
-    Events.OnTick.Add(Tick.handler)
+    Events.OnTick.Remove(handler)
+    Events.OnTick.Add(handler)
 end
 
 if Events then

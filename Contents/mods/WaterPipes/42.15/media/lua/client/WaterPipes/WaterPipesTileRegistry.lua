@@ -58,9 +58,10 @@ local SWEEP_RADIUS = 20
 local SWEEP_ROWS_PER_TICK = 2
 -- A sweep that met nothing of the mod's is not repeated every interval: only after this long, or once
 -- the player is this many tiles from where it was made, or on another floor. With no pipe near the
--- player the sweep is the mod's whole idle cost.
+-- player the sweep is the mod's whole idle cost. The distance is at most SWEEP_RADIUS less the 14 tiles
+-- the hydrant and purifier sounds read, so nothing comes within earshot unswept.
 local IDLE_SWEEP_INTERVAL_MS = 30000
-local IDLE_SWEEP_MOVE_TILES = 8
+local IDLE_SWEEP_MOVE_TILES = 6
 
 Registry.emitters = Registry.emitters or {}     -- ["x:y:z"] = { x, y, z }
 Registry.hydrants = Registry.hydrants or {}
