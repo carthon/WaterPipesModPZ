@@ -31,6 +31,7 @@ require "WaterPipes/PipeAutotile"
 require "WaterPipes/World"
 require "WaterPipes/ActionWatch"
 require "WaterPipes/Sledgehammer"
+require "WaterPipes/Tick"
 
 local Invalidate = WaterPipes.Invalidate
 local Adapter = WaterPipes.ContainerAdapter
@@ -2427,10 +2428,8 @@ if Events then
         end)
     end
 
-    if Events.OnTick then
-        Events.OnTick.Add(drainIrrigationPass)
-        Events.OnTick.Add(drainEndpointReindex)
-    end
+    WaterPipes.Tick.each("irrigation pass", drainIrrigationPass)
+    WaterPipes.Tick.each("endpoint reindex", drainEndpointReindex)
 
     if Events.OnDestroyIsoThumpable then
         Events.OnDestroyIsoThumpable.Add(onDestroyIsoThumpable)

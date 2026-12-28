@@ -1156,12 +1156,18 @@ def pass_registry_sweep(sc, radius=20, px=10, py=10, pz=0):
             sq = getGridSquare(px + dx, py + dy, pz)
             if sq is None:
                 continue
-            # classify(): one pipe scan + hydrant + purifier lookup
+            # classify(): one pipe scan, then one walk of the tile's objects for
+            # the hydrant (getSprite + getName) and the purifier (hasModData, and
+            # getModData only on an object that has some).
             pipes = getPipeObjectsOnSquare(sq)
             for o in sq.objects:
                 bc("isEmitter", 2)          # isSprinkler + isDrip modData reads
-            Hydrant_findOnSquare(sq)
-            Purifier_findOnSquare(sq)
+            bc("getObjects", 1)
+            for o in sq.objects:
+                bc("getObjects", 1)
+                bc("deviceProbe", 3)
+                if o.purifier or o.pipe:
+                    bc("getModData", 1)
             # Valve.reconcileOnSquare, on piped tiles only: a full object scan
             # reading each object's modData (isValve).
             if pipes:

@@ -4,6 +4,7 @@
 
 require "WaterPipes/PipeObjectUtils"
 require "WaterPipes/PipeAutotile"
+require "WaterPipes/Tick"
 require "WaterPipes/World"
 
 WaterPipes = WaterPipes or {}
@@ -14,7 +15,6 @@ local World = WaterPipes.World
 local REVEAL_RADIUS = 12   -- tiles around the player scanned while a removal cursor is up
 local THROTTLE_TICKS = 8   -- only re-check every N ticks (the scan only runs during removal mode)
 
-local tickCounter = 0
 local revealed = {}        -- [pipeObject] = true, currently temporarily revealed
 
 -- The mouse cursor is one of the vanilla removal tools (both derive their Type string).
@@ -74,12 +74,6 @@ local function revealAround(playerObj)
 end
 
 local function onTick()
-    tickCounter = tickCounter + 1
-    if tickCounter < THROTTLE_TICKS then
-        return
-    end
-    tickCounter = 0
-
     local playerObj = getPlayer()
     local cell = getCell()
     local drag = (playerObj and cell and cell.getDrag)
@@ -93,6 +87,4 @@ local function onTick()
     end
 end
 
-if Events and Events.OnTick then
-    Events.OnTick.Add(onTick)
-end
+WaterPipes.Tick.every(THROTTLE_TICKS, "reveal on remove", onTick)

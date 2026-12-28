@@ -7,6 +7,7 @@
 
 require "WaterPipes/Signals"
 require "WaterPipes/Logger"
+require "WaterPipes/Tick"
 require "WaterPipes/World"
 
 WaterPipes = WaterPipes or {}
@@ -993,9 +994,7 @@ if Events then
     if Events.LoadGridsquare then
         Events.LoadGridsquare.Add(onLoadGridsquare)
     end
-    if Events.OnTick then
-        Events.OnTick.Add(onTickPending)
-    end
+    WaterPipes.Tick.each("signal receivers loaded", onTickPending)
 end
 
 return Bus

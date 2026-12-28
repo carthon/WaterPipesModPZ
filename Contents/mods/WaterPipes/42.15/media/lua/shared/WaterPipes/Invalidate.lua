@@ -154,6 +154,13 @@ function Invalidate.layoutChanged()
     end
 end
 
+-- A piece of the mod was just built on this tile (its OnCreate ran); the build's own registration drops
+-- the network caches. The tile registry is told here because the engine raises OnObjectAdded for a built
+-- entity on a multiplayer client only: in single player it would wait for its next sweep.
+function Invalidate.objectBuilt(square)
+    call(tileRegistry(), "noteSquare", square)
+end
+
 -- The registry was rebuilt from the world. The vessel memo is DELIBERATELY not dropped: the rebuild
 -- re-reads the containers itself, and the memo remembers which objects are containers rather than
 -- what they hold.

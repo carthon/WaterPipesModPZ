@@ -15,6 +15,7 @@
 -- next frame's bucket. That skews individual frames, not the distribution.
 
 require "WaterPipes/Constants"
+require "WaterPipes/Tick"
 
 WaterPipes = WaterPipes or {}
 WaterPipes.Profiler = WaterPipes.Profiler or {}
@@ -449,8 +450,6 @@ function Profiler.dump()
     end
 end
 
-if Events and Events.OnTick then
-    Events.OnTick.Add(Profiler.endFrame)
-end
+WaterPipes.Tick.each("profiler frame", Profiler.endFrame)
 
 return Profiler

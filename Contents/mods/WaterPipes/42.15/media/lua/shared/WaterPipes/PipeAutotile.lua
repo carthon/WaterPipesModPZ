@@ -7,6 +7,7 @@ require "WaterPipes/Logger"
 require "WaterPipes/PipeObjectUtils"
 require "WaterPipes/Profiler"
 require "WaterPipes/Router"
+require "WaterPipes/Tick"
 require "WaterPipes/World"
 
 local Constants = WaterPipes.Constants
@@ -564,7 +565,7 @@ end
 if Events then
     if Events.OnObjectAdded then Events.OnObjectAdded.Add(onPipeObjectAdded) end
     if Events.OnObjectAboutToBeRemoved then Events.OnObjectAboutToBeRemoved.Add(onPipeObjectRemoved) end
-    if Events.OnTick then Events.OnTick.Add(onTickProcessPending) end
+    WaterPipes.Tick.each("autotile pending", onTickProcessPending)
     if Events.LoadGridsquare then
         Events.LoadGridsquare.Add(function(square) Profiler.time("load/autotile", onLoadGridsquare, square) end)
     end

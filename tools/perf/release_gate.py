@@ -68,7 +68,8 @@ def die(message, hint=None):
 
 
 def find_baseline():
-    out = git("log", "-E", "--format=%H %s", "-1", "--grep=" + BASELINE_GREP)
+    # --no-merges: a PR merge repeats the bump's title in its body, and --grep matches body lines too.
+    out = git("log", "-E", "--no-merges", "--format=%H %s", "-1", "--grep=" + BASELINE_GREP)
     if out.returncode != 0 or not out.stdout.strip():
         die("no previous release found",
             "No commit matching " + BASELINE_GREP + ". Pass --baseline REV.")
@@ -305,6 +306,17 @@ def main():
         if engine.returncode != 0:
             die("the game no longer does what the mod assumes",
                 "Read the failed mechanic again (ai-tools/knowledge/engine/GLOSSARY.md) before trusting the suite.")
+
+    # ---- 5. and every engine behaviour the fake world fakes must name its contract ---------
+    # Needs only the contracts file, not the game: it runs under --no-engine too.
+    print("")
+    print("-- fake world engine tags --")
+    tags = subprocess.run([sys.executable, os.path.join(HERE, "lint_engine_tags.py")], cwd=REPO,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+    print("  " + (tags.stdout.strip().replace("\n", "\n  ") or tags.stderr.strip() or "(no output)"))
+    if tags.returncode != 0:
+        die("the fake world fakes an engine behaviour no contract checks",
+            "Tag it in tools/conservation/game_world.lua (engine: <id> / differs / unchecked) or add the contract.")
 
     print("")
     print("GATE PASSED -- the tree is shippable.")

@@ -13,6 +13,7 @@ require "WaterPipes/Pressure"
 require "WaterPipes/Pump"
 require "WaterPipes/Purifier"
 require "WaterPipes/Router"
+require "WaterPipes/Tick"
 require "WaterPipes/Valve"
 require "WaterPipes/World"
 
@@ -1453,6 +1454,4 @@ end
 -- OnTick drops only the two memos that hold fluid or are keyed to a solve.
 -- The world events that drop these walks are registered in Invalidate, with the other three caches.
 -- OnTick stays here: dropFrameMemos is a frame-scoped memo of this module's own, not invalidation.
-if Events and Events.OnTick then
-    Events.OnTick.Add(dropFrameMemos)
-end
+WaterPipes.Tick.each("network frame memos", dropFrameMemos)

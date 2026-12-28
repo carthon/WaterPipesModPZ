@@ -3,6 +3,7 @@ WaterPipes.IrrigationDebug = WaterPipes.IrrigationDebug or {}
 
 require "WaterPipes/Constants"
 require "WaterPipes/Irrigation"
+require "WaterPipes/Tick"
 require "WaterPipes/WaterPipesTileRegistry"
 require "WaterPipes/World"
 
@@ -22,7 +23,6 @@ IrrigationDebug.enabled = false
 
 local SCAN_RADIUS = 15          -- tiles around the player scanned each refresh
 local REFRESH_TICKS = 15        -- ~4 refreshes/second; cheap enough for a debug tool
-local tickCounter = 0
 
 -- Objects we are currently tinting, so we can clear exactly them when they leave range or the overlay
 -- is switched off. Keyed by the object; value is the player number it was highlighted for.
@@ -156,15 +156,9 @@ local function refresh()
 end
 
 local function onTick()
-    if not IrrigationDebug.enabled then
-        return
+    if IrrigationDebug.enabled then
+        refresh()
     end
-    tickCounter = tickCounter + 1
-    if tickCounter < REFRESH_TICKS then
-        return
-    end
-    tickCounter = 0
-    pcall(refresh)
 end
 
 function IrrigationDebug.isEnabled()
@@ -193,8 +187,6 @@ function IrrigationDebug.toggle()
     IrrigationDebug.setEnabled(not IrrigationDebug.enabled)
 end
 
-if Events and Events.OnTick then
-    Events.OnTick.Add(onTick)
-end
+WaterPipes.Tick.every(REFRESH_TICKS, "irrigation overlay", onTick)
 
 return IrrigationDebug
