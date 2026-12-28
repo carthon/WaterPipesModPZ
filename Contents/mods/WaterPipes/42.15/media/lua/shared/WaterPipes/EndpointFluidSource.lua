@@ -138,9 +138,35 @@ local OUR_TANK_KEY = "waterpipesOwnTank"
 -- which puts a second copy of the fixture in the client's world. So each client sizes its own copy.
 local MIRROR_KEY = "waterpipesMirror"
 
--- The capacity a tank we attached was given back on unplumb. With the mirror gone it is the only
--- thing that tells a client's copy of the tank to shrink too.
+-- Set on unplumb when the fixture had a tank of ours: the fixture must hold none. A client is told by it,
+-- because sync() never takes a tank off; so is a save whose tank an older version left behind.
 local RESTORED_KEY = "waterpipesTankRestored"
+
+local function removeTank(endpoint)
+    if not GameEntityFactory or not GameEntityFactory.RemoveComponentType then
+        return false
+    end
+    pcall(GameEntityFactory.RemoveComponentType, endpoint, ComponentType.FluidContainer)
+    return getFluidContainer(endpoint) == nil
+end
+
+-- A tank of ours on a fixture that was unplumbed. While it is there, empty, the engine fills no
+-- container from the fixture: canTransferFluidTo asks the tank before the town water or the reserve.
+-- Ours is input-locked, or the size the mark says (0.10.0 and 0.10.1 unlocked it); any other tank may be
+-- another mod's.
+local function hasLeftoverTank(endpoint)
+    local modData = getModData(endpoint)
+    if not modData or modData[RESTORED_KEY] == nil
+        or modData[Constants.PLUMBED_ENDPOINT_MODDATA_KEY] == true or not hasOurTank(endpoint) then
+        return false
+    end
+    local ok, locked = pcall(function() return getFluidContainer(endpoint):isInputLocked() end)
+    if ok and locked == true then
+        return true
+    end
+    local restored = math.max(tonumber(modData[RESTORED_KEY]) or 0, ENGINE_MIN_CAPACITY)
+    return math.abs(ownCapacity(endpoint) - restored) <= CONSUME_EPSILON
+end
 
 local reportedClient = {}
 
@@ -168,6 +194,9 @@ local function attachTank(endpoint, capacity)
     end
     if component.setCapacity then
         component:setCapacity(math.max(capacity or 1, 1))
+    end
+    if component.setInputLocked then
+        component:setInputLocked(true)
     end
 
     local before = objectsOnTile(endpoint)
@@ -198,6 +227,15 @@ local function warnNoTank(endpoint)
     warnedNoTank[key] = true
     Logger.warn("EndpointFluidSource: " .. describeObject(endpoint)
         .. " has no tank and could not be given one, so it has nothing to serve.")
+end
+
+local function requestFixtureSync(endpoint)
+    local square = endpoint.getSquare and endpoint:getSquare() or nil
+    local player = getPlayer and getPlayer() or nil
+    if square and player and sendClientCommand then
+        sendClientCommand(player, "WaterPipes", "syncFixture",
+            { x = square:getX(), y = square:getY(), z = square:getZ() })
+    end
 end
 
 local function setSyncing(endpoint, value)
@@ -361,6 +399,18 @@ local function writeSnapshot(endpoint, amount, fluidTypeName, networkCapacity)
     return true
 end
 
+-- Takes a leftover tank off this side's copy of the fixture. A client asks the server to do the same.
+function FluidSource.removeLeftoverTank(endpoint)
+    if not hasLeftoverTank(endpoint) or not removeTank(endpoint) then
+        return false
+    end
+    Logger.log("EndpointFluidSource: took a leftover tank off " .. describeObject(endpoint))
+    if not isAuthoritative() then
+        requestFixtureSync(endpoint)
+    end
+    return true
+end
+
 -- The client's own copy of the tank, filled from what the server recorded. Runs on the CLIENT only:
 -- the server is where the numbers come from, and it has already written them into its own object.
 -- Lazy on purpose -- a fixture is refreshed when a player is about to look at it, not on a timer.
@@ -388,14 +438,6 @@ function FluidSource.mirrorForClient(endpoint)
                 ownCapacity(endpoint)))
     end
     if type(mirror) ~= "table" then
-        -- Unplumbed: a tank we attached went back to what the fixture held, so this copy does too.
-        local restored = modData and tonumber(modData[RESTORED_KEY])
-        local fluidContainer = restored and getFluidContainer(endpoint)
-        local target = math.max(restored or 0, ENGINE_MIN_CAPACITY)
-        if fluidContainer and fluidContainer.setCapacity
-            and math.abs(ownCapacity(endpoint) - target) > CONSUME_EPSILON then
-            pcall(fluidContainer.setCapacity, fluidContainer, target)
-        end
         return false
     end
 
@@ -408,12 +450,7 @@ function FluidSource.mirrorForClient(endpoint)
             return false
         end
         -- A tank attached after the server's last sync() reads empty until something moves: ask for one.
-        local square = endpoint.getSquare and endpoint:getSquare() or nil
-        local player = getPlayer and getPlayer() or nil
-        if square and player and sendClientCommand then
-            sendClientCommand(player, "WaterPipes", "syncFixture",
-                { x = square:getX(), y = square:getY(), z = square:getZ() })
-        end
+        requestFixtureSync(endpoint)
     end
 
     -- Only the size. The litres come with the server's sync(); a fluid write on a client does nothing.
@@ -560,15 +597,12 @@ function FluidSource.restoreOriginalState(endpoint)
     local state = modData and modData[Constants.ENDPOINT_ORIGINAL_FLUID_KEY] or nil
     local ours = hasOurTank(endpoint)
 
-    -- Our tank goes back to holding nothing: the fixture had no water of its own, whatever an older
-    -- version captured. A tank it ships with gets its own water back, at its own size.
-    local fluidContainer = getFluidContainer(endpoint)
+    -- Our tank comes off: the fixture had none, whatever an older version captured. A tank it ships with
+    -- gets its own water back, at its own size.
     if ours then
-        writeFluid(endpoint, 0, nil)
-        if fluidContainer and fluidContainer.setCapacity then
-            pcall(fluidContainer.setCapacity, fluidContainer, 0)
-        end
+        FluidSource.detachTank(endpoint)
     else
+        local fluidContainer = getFluidContainer(endpoint)
         writeFluid(endpoint, state and state.amount or 0, state and state.fluidType or nil)
         if fluidContainer and fluidContainer.setInputLocked then
             pcall(fluidContainer.setInputLocked, fluidContainer, (state and state.inputLocked) and true or false)
@@ -597,22 +631,25 @@ function FluidSource.restoreOriginalState(endpoint)
     return state
 end
 
--- Takes a tank we attached off the fixture. Picking a fixture up hands its components to the item
--- before anything else runs, so a tank left on it leaves as a container the size of the network.
+-- Takes a tank we attached off the fixture, on unplumb and on pickup. Picking a fixture up hands its
+-- components to the item before anything else runs, so a tank left on it leaves as a container the size
+-- of the network.
 function FluidSource.detachTank(endpoint)
-    if not isAuthoritative() or not hasOurTank(endpoint)
-        or not GameEntityFactory or not GameEntityFactory.RemoveComponentType then
+    if not isAuthoritative() or not hasOurTank(endpoint) then
         return false
     end
     local capacity = ownCapacity(endpoint)
-    pcall(GameEntityFactory.RemoveComponentType, endpoint, ComponentType.FluidContainer)
+    if not removeTank(endpoint) then
+        Logger.warn("EndpointFluidSource: could not take the tank off " .. describeObject(endpoint))
+        return false
+    end
     local modData = getModData(endpoint)
     if modData then
         modData[MIRROR_KEY] = nil
         modData[RESTORED_KEY] = nil
     end
     Logger.log(("EndpointFluidSource: took the %.2f L tank off %s"):format(capacity, describeObject(endpoint)))
-    return getFluidContainer(endpoint) == nil
+    return true
 end
 
 -- Empties the mirror and unlocks input (used on unplumb / pipe removal).

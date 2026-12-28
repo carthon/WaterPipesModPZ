@@ -2324,8 +2324,8 @@ local function onClientCommand(module, command, player, args)
         return
     end
 
-    -- A client gave a fixture its own copy of the tank; the litres travel with sync(). Near the sender
-    -- only, and at most once every two seconds per tile.
+    -- A client gave a fixture its own copy of the tank (the litres travel with sync()), or took a leftover
+    -- one off an unplumbed fixture. Near the sender only, and at most once every two seconds per tile.
     if command == "syncFixture" then
         local reach = Constants.VESSEL_NOTICE_REACH
         if not player or type(args) ~= "table" or type(args.x) ~= "number" or type(args.y) ~= "number"
@@ -2343,8 +2343,12 @@ local function onClientCommand(module, command, player, args)
         end
         fixtureSyncAt[key] = now
         for _, endpoint in ipairs(EndpointObjects.collectOnSquare(square)) do
-            if EndpointPlumbing.isPlumbed(endpoint) and endpoint.sync then
-                pcall(endpoint.sync, endpoint)
+            if EndpointPlumbing.isPlumbed(endpoint) then
+                if endpoint.sync then
+                    pcall(endpoint.sync, endpoint)
+                end
+            else
+                WaterPipes.EndpointFluidSource.removeLeftoverTank(endpoint)
             end
         end
         return

@@ -201,6 +201,7 @@ local function refreshEndpointTanks(worldobjects)
             seen[tostring(square)] = true
             for _, endpoint in ipairs(EndpointObjects.collectOnSquare(square)) do
                 pcall(FluidSource.mirrorForClient, endpoint)
+                pcall(FluidSource.removeLeftoverTank, endpoint)
             end
         end
     end
